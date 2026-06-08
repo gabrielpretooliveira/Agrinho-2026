@@ -1,0 +1,1253 @@
+/* Agrinho
+
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#f5efe3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Agrinho 2026 | Cafeicultura Sustentável do Paraná</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --ink:#1a1208; --paper:#f5efe3; --paper2:#ede4d2; --paper3:#e3d8c2;
+  --coffee:#7c4a18; --coffee-mid:#a8611e; --coffee-lt:#d4924a;
+  --green:#3b6b35; --green-mid:#4e8a47; --green-lt:#7ab872;
+  --amber:#b5820a; --amber-lt:#d9a930;
+  --red:#8f2e2e; --red-lt:#c45050;
+  --border:rgba(90,55,20,0.14); --border2:rgba(90,55,20,0.28);
+  --shadow:0 2px 16px rgba(60,30,8,0.10); --shadow-lg:0 8px 40px rgba(60,30,8,0.14);
+  --text:#2a1a08; --text-mid:#5c3d1e; --text-dim:#9a7a55;
+  --radius:16px; --radius-sm:10px;
+  --nav-bg:rgba(245,239,227,0.93); --card-bg:#ffffff;
+}
+[data-theme="dark"] {
+  --ink:#f0e8d8; --paper:#110d08; --paper2:#1a1410; --paper3:#231c13;
+  --border:rgba(200,150,80,0.12); --border2:rgba(200,150,80,0.25);
+  --shadow:0 2px 16px rgba(0,0,0,0.4); --shadow-lg:0 8px 40px rgba(0,0,0,0.5);
+  --text:#e8dece; --text-mid:#c4a07a; --text-dim:#7a6050;
+  --nav-bg:rgba(17,13,8,0.93); --card-bg:#1e1710;
+  --coffee:#d4924a; --coffee-mid:#e8a85c; --coffee-lt:#f0c080;
+  --green:#5a9e54; --green-mid:#6db866; --green-lt:#90d088;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.6;transition:background .35s,color .35s;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.55;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--paper2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+#canvas-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4;}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+@keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(78,138,71,.5);}50%{box-shadow:0 0 0 6px transparent;}}
+@keyframes gspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px);}to{opacity:1;transform:none;}}
+@keyframes tooltipIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+@keyframes carouselFade{0%{opacity:0;transform:translateY(8px);}15%{opacity:1;transform:none;}85%{opacity:1;transform:none;}100%{opacity:0;transform:translateY(-8px);}}
+.anim-fadein{animation:fadeUp .55s ease both;}
+.anim-fadein:nth-child(1){animation-delay:.05s}.anim-fadein:nth-child(2){animation-delay:.12s}
+.anim-fadein:nth-child(3){animation-delay:.19s}.anim-fadein:nth-child(4){animation-delay:.26s}
+.anim-fadein:nth-child(5){animation-delay:.33s}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav{position:fixed;top:0;width:100%;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:0 48px;height:62px;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);transition:background .35s;}
+.nav-brand{display:flex;align-items:center;gap:12px;}
+.nav-logo{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:var(--coffee);letter-spacing:.02em;}
+.nav-sep{width:1px;height:20px;background:var(--border2);}
+.nav-tagline{font-size:.7rem;color:var(--text-dim);letter-spacing:.03em;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-live{display:flex;align-items:center;gap:5px;font-size:.65rem;font-weight:500;color:var(--green-mid);text-transform:uppercase;letter-spacing:.06em;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green-mid);animation:livepulse 2.2s infinite;}
+.nav-badge{font-family:'Space Mono',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;padding:5px 14px;border-radius:99px;border:1.5px solid var(--coffee);color:var(--coffee);background:rgba(124,74,24,.08);transition:all .4s;}
+.theme-btn{background:transparent;border:1.5px solid var(--border2);border-radius:99px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:background .2s;color:var(--text);}
+.theme-btn:hover{background:var(--paper2);}
+/* Hamburger */
+.ham-btn{display:none;flex-direction:column;justify-content:center;gap:5px;background:transparent;border:1.5px solid var(--border2);border-radius:var(--radius-sm);width:38px;height:38px;align-items:center;cursor:pointer;padding:0;}
+.ham-btn span{display:block;width:18px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;}
+.ham-btn.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+.ham-btn.open span:nth-child(2){opacity:0;}
+.ham-btn.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+/* Mobile nav drawer */
+.nav-drawer{display:none;position:fixed;top:62px;left:0;right:0;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);padding:16px 24px;flex-direction:column;gap:10px;z-index:199;}
+.nav-drawer.open{display:flex;}
+.drawer-item{padding:10px 14px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:500;color:var(--text-mid);cursor:pointer;border:1px solid transparent;transition:all .2s;}
+.drawer-item:hover{background:var(--paper2);border-color:var(--border);}
+
+/* ═══════════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════════ */
+section{position:relative;z-index:1;min-height:100vh;padding:90px 7% 70px;display:flex;flex-direction:column;justify-content:center;}
+.hidden{display:none!important;}
+
+/* ═══════════════════════════════════════════
+   INTRO
+═══════════════════════════════════════════ */
+.intro-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--coffee-mid);margin-bottom:16px;}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--coffee-mid);animation:livepulse 2.4s infinite;}
+.intro-h1{font-family:'Lora',serif;font-size:clamp(2.4rem,5vw,4rem);line-height:1.1;font-weight:700;max-width:780px;margin-bottom:18px;color:var(--ink);}
+.intro-h1 em{color:var(--coffee);font-style:italic;}
+.intro-p{font-size:1rem;font-weight:300;color:var(--text-mid);max-width:600px;margin-bottom:36px;line-height:1.82;}
+.data-strip{display:flex;gap:0;margin-bottom:44px;background:var(--paper2);border:1px solid var(--border2);border-radius:var(--radius-sm);overflow:hidden;align-self:flex-start;box-shadow:var(--shadow);}
+.ds-item{padding:14px 22px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px;}
+.ds-item:last-child{border-right:none;}
+.ds-val{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;color:var(--coffee);line-height:1;}
+.ds-lbl{font-size:.6rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);}
+.ds-src{font-size:.55rem;color:var(--text-dim);opacity:.6;}
+
+/* ── Curiosidades carousel ── */
+.carousel-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 28px;margin-bottom:36px;max-width:980px;min-height:72px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);overflow:hidden;}
+.carousel-icon{font-size:1.6rem;flex-shrink:0;}
+.carousel-body{flex:1;}
+.carousel-tag{font-family:'Space Mono',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--coffee);margin-bottom:4px;}
+.carousel-text{font-size:.84rem;color:var(--text-mid);line-height:1.65;animation:carouselFade 6s ease both;}
+.carousel-dots{display:flex;gap:5px;margin-top:8px;}
+.cdot{width:5px;height:5px;border-radius:50%;background:var(--border2);transition:background .3s;}
+.cdot.active{background:var(--coffee);}
+
+/* ── Timeline ── */
+.timeline-section{max-width:980px;margin-bottom:44px;}
+.tl-title{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:20px;}
+.tl{position:relative;padding-left:28px;}
+.tl::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--coffee),var(--green));border-radius:2px;}
+.tl-item{position:relative;margin-bottom:22px;}
+.tl-item::before{content:'';position:absolute;left:-24px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--coffee);border:2px solid var(--card-bg);box-shadow:0 0 0 2px var(--coffee);}
+.tl-year{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;color:var(--coffee);margin-bottom:3px;}
+.tl-text{font-size:.8rem;color:var(--text-mid);line-height:1.6;}
+
+/* ── Picker ── */
+.picker-h{font-family:'Space Mono',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:14px;}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:980px;margin-bottom:36px;}
+.tc{background:var(--paper2);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 18px;cursor:pointer;transition:border-color .25s,transform .22s,box-shadow .25s;position:relative;overflow:hidden;}
+.tc::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(124,74,24,.06),transparent 60%);opacity:0;transition:opacity .3s;}
+.tc:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow);}
+.tc:hover::before{opacity:1;}
+.tc.active{border-color:var(--coffee);background:var(--card-bg);box-shadow:0 0 0 1px var(--coffee),var(--shadow-lg);}
+.tc.active::before{opacity:1;}
+.tc.active::after{content:'✓';position:absolute;top:12px;right:12px;width:19px;height:19px;background:var(--coffee);color:#fff;border-radius:50%;font-size:.6rem;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;}
+.tc-icon{font-size:1.9rem;margin-bottom:10px;display:block;line-height:1;}
+.tc-name{font-family:'Lora',serif;font-size:.95rem;font-weight:700;line-height:1.25;color:var(--ink);margin-bottom:4px;}
+.tc-location{font-size:.65rem;color:var(--text-dim);margin-bottom:10px;}
+.tc-badge{font-family:'Space Mono',monospace;font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:99px;display:inline-block;margin-bottom:12px;}
+.b-green{background:rgba(59,107,53,.12);color:var(--green);border:1px solid rgba(59,107,53,.25);}
+.b-amber{background:rgba(181,130,10,.12);color:var(--amber);border:1px solid rgba(181,130,10,.25);}
+.b-coffee{background:rgba(124,74,24,.12);color:var(--coffee);border:1px solid rgba(124,74,24,.25);}
+.b-red{background:rgba(143,46,46,.12);color:var(--red);border:1px solid rgba(143,46,46,.25);}
+.tc-desc{font-size:.74rem;color:var(--text-mid);line-height:1.65;margin-bottom:14px;}
+.tc-ruler{height:1px;background:var(--border);margin-bottom:12px;}
+.tc-facts{display:flex;flex-direction:column;gap:6px;}
+.tc-fact{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;}
+.tf-lbl{color:var(--text-dim);}
+.tf-val{font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;}
+
+/* Compare section */
+.compare-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);max-width:980px;margin-bottom:36px;}
+.compare-title{font-family:'Space Mono',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--text-dim);margin-bottom:16px;}
+.compare-bars{display:flex;flex-direction:column;gap:10px;}
+.cmp-row{display:flex;align-items:center;gap:10px;font-size:.75rem;}
+.cmp-lbl{min-width:180px;color:var(--text-mid);font-weight:500;}
+.cmp-track{flex:1;height:10px;background:var(--paper2);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+.cmp-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+.cmp-val{font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;min-width:80px;}
+.src-note{font-size:.6rem;color:var(--text-dim);opacity:.65;padding-top:8px;border-top:1px solid var(--border);margin-top:10px;line-height:1.7;}
+
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;font-size:.9rem;font-weight:600;font-family:'Outfit',sans-serif;background:var(--coffee);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;box-shadow:0 6px 24px rgba(124,74,24,.35);transition:transform .22s,box-shadow .22s;}
+.cta:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(124,74,24,.45);}
+.cta:active{transform:scale(.98);}
+.cta svg{width:17px;height:17px;}
+
+/* ═══════════════════════════════════════════
+   MAP
+═══════════════════════════════════════════ */
+.map-section{max-width:980px;background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:36px;}
+.map-title{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:16px;}
+.map-layout{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:start;}
+.map-svg-wrap{background:var(--paper2);border-radius:var(--radius-sm);border:1px solid var(--border);overflow:hidden;}
+.map-legend{display:flex;flex-direction:column;gap:10px;}
+.ml-item{display:flex;align-items:flex-start;gap:10px;}
+.ml-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.ml-name{font-size:.76rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ml-desc{font-size:.68rem;color:var(--text-dim);line-height:1.5;}
+
+/* ═══════════════════════════════════════════
+   SIMULATOR
+═══════════════════════════════════════════ */
+.sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.sim-type-chip{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1.5px solid var(--border2);border-radius:var(--radius-sm);padding:10px 18px;box-shadow:var(--shadow);}
+.chip-icon{font-size:1.4rem;line-height:1;}
+.chip-name{font-family:'Lora',serif;font-size:.95rem;font-weight:700;color:var(--coffee);}
+.chip-sub{font-size:.65rem;color:var(--text-dim);margin-top:1px;}
+.sim-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;font-size:.76rem;font-weight:600;font-family:'Outfit',sans-serif;border:1.5px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;background:var(--card-bg);color:var(--text-mid);}
+.action-btn:hover{background:var(--paper2);color:var(--text);}
+.action-btn.primary{background:var(--coffee);color:#fff;border-color:var(--coffee);box-shadow:0 4px 16px rgba(124,74,24,.3);}
+.action-btn.primary:hover{opacity:.88;}
+.action-btn svg{width:14px;height:14px;}
+
+.sim-layout{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start;}
+.pnl{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px 20px;box-shadow:var(--shadow);}
+.pnl-ttl{font-family:'Space Mono',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:18px;}
+.area-group{margin-bottom:20px;}
+.area-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.area-lbl{font-size:.8rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px;}
+.area-lbl svg{width:13px;height:13px;opacity:.5;}
+.area-val{font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;color:var(--coffee);}
+.track-bg{height:4px;background:var(--paper2);border-radius:99px;position:relative;margin-bottom:7px;border:1px solid var(--border);}
+.track-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--coffee);transition:width .2s ease,background .4s;}
+/* Mobile-friendly range */
+input[type=range]{width:100%;height:28px;background:transparent;appearance:none;outline:none;cursor:pointer;margin:-12px 0;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:var(--coffee);border:3px solid var(--card-bg);box-shadow:0 0 0 2px var(--coffee);transition:transform .15s,box-shadow .15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);box-shadow:0 0 0 5px rgba(124,74,24,.22);}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:transparent;}
+.ctrl-hint{font-size:.62rem;color:var(--text-dim);margin-top:2px;}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0;}
+.kpi{background:var(--paper2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;text-align:center;}
+.kpi-v{display:block;font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:var(--coffee);transition:color .4s;line-height:1.1;}
+.kpi-u{display:block;font-family:'Space Mono',monospace;font-size:.52rem;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.08em;}
+.kpi-full{background:var(--paper2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.kpi-full-lbl{font-size:.74rem;color:var(--text-mid);}
+.kpi-full-val{font-family:'Lora',serif;font-size:1.05rem;font-weight:700;color:var(--coffee);transition:color .4s;}
+.back-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;font-size:.78rem;font-weight:500;font-family:'Outfit',sans-serif;background:transparent;color:var(--text-dim);border:1.5px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;width:100%;margin-top:4px;}
+.back-btn:hover{background:var(--paper2);color:var(--text);}
+.back-btn svg{width:14px;height:14px;}
+
+.right-col{display:flex;flex-direction:column;gap:16px;}
+.score-pnl{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:36px 36px 28px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:22px;}
+.gauge-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+.gauge-svg{width:200px;height:200px;}
+.gauge-ring-deco{position:absolute;border-radius:50%;border:1px dashed rgba(124,74,24,.15);}
+.grd-1{width:222px;height:222px;animation:gspin 40s linear infinite;}
+.grd-2{width:242px;height:242px;animation:gspin 60s linear infinite reverse;border-style:dotted;}
+.gauge-center{position:absolute;text-align:center;pointer-events:none;}
+.gauge-num{font-family:'Lora',serif;font-size:3.8rem;font-weight:700;line-height:1;color:var(--green);transition:color .55s;}
+.gauge-lbl{font-family:'Space Mono',monospace;font-size:.55rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-top:3px;}
+.status-card{background:var(--paper2);border-left:4px solid var(--green);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 20px;max-width:460px;width:100%;transition:border-color .4s;}
+.status-title{font-family:'Space Mono',monospace;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin-bottom:8px;transition:color .4s;}
+.status-desc{font-size:.8rem;color:var(--text-mid);line-height:1.75;}
+
+.eco-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+.eco-title{font-family:'Space Mono',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--text-dim);margin-bottom:16px;}
+.eco-bars{display:flex;flex-direction:column;gap:13px;}
+.eco-row{display:flex;align-items:center;gap:10px;font-size:.74rem;}
+.eco-lbl{min-width:120px;color:var(--text-mid);}
+.eco-ref{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--text-dim);min-width:38px;}
+.eco-track{flex:1;height:6px;background:var(--paper2);border:1px solid var(--border);border-radius:99px;overflow:hidden;}
+.eco-fill{height:100%;border-radius:99px;background:var(--green);transition:width .55s ease,background .5s;}
+.eco-num{font-family:'Space Mono',monospace;font-size:.66rem;font-weight:700;min-width:30px;text-align:right;color:var(--text);}
+
+/* CO₂ donut breakdown */
+.donut-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+.donut-layout{display:flex;align-items:center;gap:24px;}
+.donut-wrap{position:relative;width:140px;height:140px;flex-shrink:0;}
+.donut-svg{width:140px;height:140px;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.donut-pct{font-family:'Lora',serif;font-size:1.5rem;font-weight:700;color:var(--coffee);line-height:1;}
+.donut-sub{font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;}
+.donut-legend{flex:1;display:flex;flex-direction:column;gap:8px;}
+.dl-row{display:flex;align-items:center;gap:8px;font-size:.74rem;}
+.dl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.dl-lbl{color:var(--text-mid);flex:1;}
+.dl-pct{font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;color:var(--text);}
+
+/* Projection */
+.proj-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+.proj-years{display:flex;gap:8px;margin-bottom:16px;}
+.yr-btn{padding:7px 16px;font-size:.72rem;font-weight:600;font-family:'Outfit',sans-serif;border:1.5px solid var(--border2);border-radius:99px;cursor:pointer;background:transparent;color:var(--text-dim);transition:all .2s;}
+.yr-btn.active{background:var(--coffee);color:#fff;border-color:var(--coffee);}
+.proj-bars{display:flex;flex-direction:column;gap:8px;}
+.proj-row{display:flex;align-items:center;gap:10px;font-size:.72rem;}
+.proj-lbl{min-width:90px;color:var(--text-mid);}
+.proj-track{flex:1;height:8px;background:var(--paper2);border:1px solid var(--border);border-radius:99px;overflow:hidden;}
+.proj-fill{height:100%;border-radius:99px;transition:width .6s ease;}
+.proj-val{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;min-width:80px;color:var(--text);}
+
+/* Comparison inside sim */
+.cmp-panel{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+
+/* Temperature thermometer */
+.thermo-section{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+.thermo-row{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;}
+.thermo-item{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.thermo-bar-wrap{width:32px;height:100px;background:var(--paper2);border:1px solid var(--border);border-radius:99px;overflow:hidden;position:relative;display:flex;align-items:flex-end;}
+.thermo-fill{width:100%;border-radius:99px;transition:height .7s ease,background .5s;}
+.thermo-val{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;color:var(--text);}
+.thermo-lbl{font-size:.64rem;color:var(--text-dim);text-align:center;max-width:70px;line-height:1.3;}
+
+/* Tips */
+.tips-pnl{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);}
+.tips-title{font-family:'Space Mono',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--text-dim);margin-bottom:14px;}
+.tips-list{display:flex;flex-direction:column;gap:10px;}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--paper2);transition:border-color .2s;animation:slideIn .3s ease both;}
+.tip:hover{border-color:var(--border2);}
+.tip-icon{font-size:1rem;line-height:1.4;flex-shrink:0;}
+.tip-name{font-size:.78rem;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.tip-desc{font-size:.7rem;color:var(--text-mid);line-height:1.6;}
+.tip-impact{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;color:var(--green);margin-top:4px;}
+
+/* Certificate */
+.cert-pnl{background:linear-gradient(135deg,var(--paper2) 0%,var(--card-bg) 100%);border:2px solid var(--coffee);border-radius:var(--radius);padding:28px 28px 20px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;}
+.cert-pnl::before{content:'';position:absolute;inset:6px;border:1px dashed var(--border2);border-radius:calc(var(--radius) - 4px);pointer-events:none;}
+.cert-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.cert-logo{font-family:'Lora',serif;font-size:1rem;font-weight:700;color:var(--coffee);}
+.cert-stamp{font-family:'Space Mono',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--green);border:1.5px solid var(--green);padding:4px 10px;border-radius:99px;}
+.cert-title{font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.cert-sub{font-size:.78rem;color:var(--text-mid);margin-bottom:16px;}
+.cert-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+.cs-item{display:flex;flex-direction:column;}
+.cs-val{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:var(--coffee);}
+.cs-lbl{font-size:.62rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;}
+.cert-footer{font-size:.65rem;color:var(--text-dim);border-top:1px solid var(--border);padding-top:10px;}
+
+/* Links */
+.links-pnl{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);}
+.links-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.link-card{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--paper2);text-decoration:none;color:var(--text-mid);font-size:.74rem;font-weight:500;transition:all .2s;}
+.link-card:hover{border-color:var(--coffee);color:var(--coffee);background:var(--card-bg);}
+.link-card svg{width:14px;height:14px;opacity:.6;flex-shrink:0;}
+
+/* Toast */
+#toast{position:fixed;bottom:28px;right:28px;z-index:999;background:var(--ink);color:var(--paper);font-size:.78rem;font-weight:500;padding:12px 20px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);opacity:0;transform:translateY(12px);transition:all .3s;pointer-events:none;}
+#toast.show{opacity:1;transform:none;}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:1020px){
+  .type-grid{grid-template-columns:1fr 1fr;}
+  .sim-layout{grid-template-columns:1fr;}
+}
+@media(max-width:700px){
+  nav{padding:0 16px;}
+  .nav-tagline,.nav-live,.nav-badge{display:none;}
+  .ham-btn{display:flex;}
+  section{padding:82px 5% 60px;}
+  .type-grid{grid-template-columns:1fr;}
+  .data-strip{flex-wrap:wrap;}
+  .intro-h1{font-size:2rem;}
+  .sim-actions{gap:6px;}
+  .action-btn span{display:none;}
+  .links-grid{grid-template-columns:1fr;}
+  .donut-layout{flex-direction:column;align-items:center;}
+  .thermo-row{justify-content:center;}
+  .cert-stats{gap:10px;}
+}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+<div id="toast"></div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">☕ Agrinho 2026</div>
+    <div class="nav-sep"></div>
+    <div class="nav-tagline">Cafeicultura Sustentável do Paraná</div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-live"><div class="live-dot"></div>Dados reais</div>
+    <button class="theme-btn" id="theme-btn" title="Alternar tema" onclick="toggleTheme()">🌙</button>
+    <div class="nav-badge" id="nav-badge">Início</div>
+    <button class="ham-btn" id="ham-btn" onclick="toggleDrawer()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-drawer" id="nav-drawer">
+  <div class="drawer-item" onclick="toggleTheme();toggleDrawer()">🌙 Alternar tema</div>
+  <div class="drawer-item" onclick="showSim();toggleDrawer()">📊 Abrir simulador</div>
+  <div class="drawer-item" onclick="showIntro();toggleDrawer()">🏠 Página inicial</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     INTRO SECTION
+═══════════════════════════════════════ -->
+<section id="sec-intro">
+  <div class="intro-eyebrow anim-fadein"><div class="eyebrow-dot"></div>Norte Pioneiro do Paraná — Indicação Geográfica</div>
+  <h1 class="intro-h1 anim-fadein">Do grão à terra.<br><em>Café paranaense com ciência.</em></h1>
+  <p class="intro-p anim-fadein">
+    O Paraná produz cafés especiais reconhecidos mundialmente. Mas cada sistema de cultivo tem um custo ambiental diferente. Use este simulador com dados reais da Embrapa, <span class="gl">DERAL<span class="gl-tip">Departamento de Economia Rural do Paraná — responsável por estatísticas agropecuárias do estado.</span></span> e <span class="gl">ACENPP<span class="gl-tip">Associação dos Cafeicultores do Norte Pioneiro do Paraná — gestora da Indicação Geográfica da região.</span></span> para descobrir o impacto da sua propriedade.
+  </p>
+
+  <!-- Real data strip -->
+  <div class="data-strip anim-fadein">
+    <div class="ds-item"><span class="ds-val">~26,2 mil</span><span class="ds-lbl">hectares cultivados</span><span class="ds-src">DERAL/PR, 2024</span></div>
+    <div class="ds-item"><span class="ds-val">722 mil</span><span class="ds-lbl">sacas em 2023</span><span class="ds-src">DERAL/PR, 2024</span></div>
+    <div class="ds-item"><span class="ds-val">1,9–4,6</span><span class="ds-lbl">kg CO₂/kg café</span><span class="ds-src">Embrapa, 2021</span></div>
+    <div class="ds-item"><span class="ds-val">45</span><span class="ds-lbl">municípios com <span class="gl">IG<span class="gl-tip">Indicação Geográfica</span></span></span><span class="ds-src">ACENPP, 2012</span></div>
+    <div class="ds-item"><span class="ds-val">80%</span><span class="ds-lbl">agricultura familiar</span><span class="ds-src">ALEP/PR</span></div>
+  </div>
+
+  <!-- Curiosidades carousel -->
+  <div class="carousel-section anim-fadein">
+    <div class="carousel-icon" id="car-icon">☕</div>
+    <div class="carousel-body">
+      <div class="carousel-tag">💡 Sabia que?</div>
+      <div class="carousel-text" id="car-text">Carregando...</div>
+      <div class="carousel-dots" id="car-dots"></div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline-section anim-fadein">
+    <div class="tl-title">Linha do tempo da cafeicultura paranaense</div>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-year">1900–1930</div><div class="tl-text">Expansão do café paulista para o norte paranaense. Abertura de novas fronteiras agrícolas no Norte do PR.</div></div>
+      <div class="tl-item"><div class="tl-year">1953</div><div class="tl-text">Paraná se torna o maior produtor nacional de café, com mais de 1 bilhão de pés plantados.</div></div>
+      <div class="tl-item"><div class="tl-year">1975</div><div class="tl-text">Geada negra destrói ~1 bilhão de cafeeiros. Marca o fim do ciclo de monocultura extensiva no estado.</div></div>
+      <div class="tl-item"><div class="tl-year">1990s–2000s</div><div class="tl-text">Reestruturação da cafeicultura paranaense com foco em qualidade e altitude. Surgimento do Norte Pioneiro como polo de cafés especiais.</div></div>
+      <div class="tl-item"><div class="tl-year">2012</div><div class="tl-text">Reconhecimento da Indicação Geográfica "Cafés do Norte Pioneiro do Paraná" pela INPI/ACENPP, abrangendo 45 municípios.</div></div>
+      <div class="tl-item"><div class="tl-year">2021</div><div class="tl-text">Embrapa publica pegada de carbono do arábica brasileiro: 1,9–4,6 kg CO₂/kg, melhor que o colombiano (6,5 kg/kg).</div></div>
+      <div class="tl-item"><div class="tl-year">2024</div><div class="tl-text">DERAL registra 722 mil sacas produzidas em ~26,2 mil ha no PR. Café paranaense em alta no mercado de especialidades.</div></div>
+    </div>
+  </div>
+
+  <!-- Comparison chart -->
+  <div class="compare-section anim-fadein">
+    <div class="compare-title">Comparativo de <span class="gl">CO₂<span class="gl-tip">Dióxido de carbono — principal gás de efeito estufa emitido na produção agrícola, via fertilizantes, transporte e energia.</span></span> por sistema de produção (kg CO₂ / kg café)</div>
+    <div class="compare-bars">
+      <div class="cmp-row"><span class="cmp-lbl">🌳 Orgânico Sombreado</span><div class="cmp-track"><div class="cmp-fill" style="width:10%;background:var(--green)"></div></div><span class="cmp-val" style="color:var(--green)">~1,5 kg/kg</span></div>
+      <div class="cmp-row"><span class="cmp-lbl">🏅 Especial IG Norte Pioneiro</span><div class="cmp-track"><div class="cmp-fill" style="width:13%;background:var(--green-mid)"></div></div><span class="cmp-val" style="color:var(--green-mid)">~2,0 kg/kg</span></div>
+      <div class="cmp-row"><span class="cmp-lbl">🌿 Arábica Conv. (BR)</span><div class="cmp-track"><div class="cmp-fill" style="width:30%;background:var(--amber)"></div></div><span class="cmp-val" style="color:var(--amber)">~4,6 kg/kg</span></div>
+      <div class="cmp-row"><span class="cmp-lbl">☕ Colombiano (referência)</span><div class="cmp-track"><div class="cmp-fill" style="width:43%;background:var(--coffee-mid)"></div></div><span class="cmp-val" style="color:var(--coffee-mid)">6,5 kg/kg</span></div>
+      <div class="cmp-row"><span class="cmp-lbl">⚠️ Conv. Intensivo (PDG)</span><div class="cmp-track"><div class="cmp-fill" style="width:100%;background:var(--red)"></div></div><span class="cmp-val" style="color:var(--red)">~15,3 kg/kg</span></div>
+    </div>
+    <div class="src-note">Fontes: Embrapa Café 2021 (1,9–4,6 kg/kg arábica BR) · Perfect Daily Grind 2023 (15,3 kg/kg convencional)</div>
+  </div>
+
+  <span class="picker-h">Selecione o sistema de produção da sua propriedade:</span>
+  <div class="type-grid">
+    <div class="tc active anim-fadein" id="card-ig" onclick="selectType('ig')">
+      <span class="tc-icon">🏅</span><div class="tc-name">Especial Norte Pioneiro IG</div>
+      <div class="tc-location">45 municípios • Alt. 500–900 m</div>
+      <span class="tc-badge b-green">+ Sustentável</span>
+      <div class="tc-desc">Arábica com <span class="gl">IG<span class="gl-tip">Indicação Geográfica — reconhecimento de origem e qualidade de um produto regional.</span></span>. Maturação completa, redução de agrotóxicos e rastreabilidade. Saca vale até 3× mais.</div>
+      <div class="tc-ruler"></div>
+      <div class="tc-facts">
+        <div class="tc-fact"><span class="tf-lbl">CO₂ base (Embrapa)</span><span class="tf-val" style="color:var(--green)">~2,0 kg/kg</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Produtividade média</span><span class="tf-val">23 sc/ha</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Risco de erosão</span><span class="tf-val" style="color:var(--green)">Baixo</span></div>
+      </div>
+    </div>
+    <div class="tc anim-fadein" id="card-organico" onclick="selectType('organico')">
+      <span class="tc-icon">🌳</span><div class="tc-name">Orgânico Sombreado</div>
+      <div class="tc-location">Sistema agroflorestal • PR/SP</div>
+      <span class="tc-badge b-green">Máx. sustentável</span>
+      <div class="tc-desc">Dossel de árvores sequestra CO₂ extra e preserva fauna. Sem agroquímicos. Solo mais rico em <span class="gl">MO<span class="gl-tip">Matéria Orgânica do solo — indicador fundamental de fertilidade e capacidade de sequestro de carbono.</span></span>.</div>
+      <div class="tc-ruler"></div>
+      <div class="tc-facts">
+        <div class="tc-fact"><span class="tf-lbl">CO₂ base (estimado)</span><span class="tf-val" style="color:var(--green)">~1,5 kg/kg</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Produtividade média</span><span class="tf-val">15 sc/ha</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Risco de erosão</span><span class="tf-val" style="color:var(--green)">Mínimo</span></div>
+      </div>
+    </div>
+    <div class="tc anim-fadein" id="card-conv" onclick="selectType('conv')">
+      <span class="tc-icon">🌿</span><div class="tc-name">Arábica Convencional</div>
+      <div class="tc-location">Pleno sol tecnificado • Norte PR</div>
+      <span class="tc-badge b-amber">Moderado</span>
+      <div class="tc-desc">Produção a pleno sol tecnificada. Embrapa: arábica BR emite 1,9–4,6 kg CO₂/kg, melhor que o colombiano (6,5 kg/kg). Exige <span class="gl">MIP<span class="gl-tip">Manejo Integrado de Pragas — método que combina controles biológicos, culturais e químicos de forma racional.</span></span>.</div>
+      <div class="tc-ruler"></div>
+      <div class="tc-facts">
+        <div class="tc-fact"><span class="tf-lbl">CO₂ base (Embrapa)</span><span class="tf-val" style="color:var(--amber)">~4,6 kg/kg</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Produtividade média</span><span class="tf-val">25 sc/ha</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Risco de erosão</span><span class="tf-val" style="color:var(--amber)">Moderado</span></div>
+      </div>
+    </div>
+    <div class="tc anim-fadein" id="card-intensivo" onclick="selectType('intensivo')">
+      <span class="tc-icon">⚠️</span><div class="tc-name">Convencional Intensivo</div>
+      <div class="tc-location">Alta produção • alto insumo</div>
+      <span class="tc-badge b-red">Alto impacto</span>
+      <div class="tc-desc">Produção máxima com fertilizantes e pesticidas intensivos. PDG (2023): pegada média convencional atinge 15,3 kg <span class="gl">CO₂eq<span class="gl-tip">CO₂ equivalente — medida que converte todos os gases de efeito estufa (CO₂, CH₄, N₂O) em uma única unidade comparável.</span></span>/kg.</div>
+      <div class="tc-ruler"></div>
+      <div class="tc-facts">
+        <div class="tc-fact"><span class="tf-lbl">CO₂ base (PDG, 2023)</span><span class="tf-val" style="color:var(--red)">~15,3 kg/kg</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Produtividade média</span><span class="tf-val">30 sc/ha</span></div>
+        <div class="tc-fact"><span class="tf-lbl">Risco de erosão</span><span class="tf-val" style="color:var(--red)">Muito alto</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="cta" onclick="showSim()">
+    Abrir simulador da minha propriedade
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </button>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SIMULATOR SECTION
+═══════════════════════════════════════ -->
+<section id="sec-simulator" class="hidden">
+  <div class="sim-header">
+    <div class="sim-type-chip">
+      <span class="chip-icon" id="chip-icon">🏅</span>
+      <div><div class="chip-name" id="chip-name">Especial Norte Pioneiro IG</div><div class="chip-sub" id="chip-sub">CO₂ base: ~2,0 kg/kg • 23 sc/ha</div></div>
+    </div>
+    <div class="sim-actions">
+      <button class="action-btn primary" onclick="exportPDF()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Exportar PDF</span>
+      </button>
+
+      <button class="action-btn" onclick="showIntro()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        <span>Voltar</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sim-layout">
+    <!-- LEFT PANEL -->
+    <div class="pnl">
+      <div class="pnl-ttl">Parâmetros da propriedade</div>
+      <div class="area-group">
+        <div class="area-row"><span class="area-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Área cultivada</span><span class="area-val" id="lbl-area">10 ha</span></div>
+        <div class="track-bg"><div class="track-fill" id="bar-area" style="width:20%"></div></div>
+        <input type="range" id="in-area" min="1" max="50" value="10" step="1">
+        <div class="ctrl-hint">Propriedade familiar média: 8–15 ha no Norte Pioneiro</div>
+      </div>
+      <div class="area-group">
+        <div class="area-row"><span class="area-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Tecnologia de precisão</span><span class="area-val" id="lbl-tech">40%</span></div>
+        <div class="track-bg"><div class="track-fill" id="bar-tech" style="width:40%"></div></div>
+        <input type="range" id="in-tech" min="0" max="100" value="40" step="1">
+        <div class="ctrl-hint">Irrigação por gotejamento, sensores, <span class="gl">MIP<span class="gl-tip">Manejo Integrado de Pragas — combina métodos biológicos, culturais e químicos de forma racional.</span></span></div>
+      </div>
+      <div class="area-group">
+        <div class="area-row"><span class="area-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8C8 10 5.9 16.17 3.82 19.1"/><path d="M8 19a9 9 0 0015-4"/></svg>Área de preservação</span><span class="area-val" id="lbl-nat">20%</span></div>
+        <div class="track-bg"><div class="track-fill" id="bar-nat" style="width:40%"></div></div>
+        <input type="range" id="in-nat" min="0" max="50" value="20" step="1">
+        <div class="ctrl-hint"><span class="gl">APP<span class="gl-tip">Área de Preservação Permanente — área protegida por lei que não pode ser desmatada, como margens de rios e encostas.</span></span> mínima legal: 20% da área no Paraná</div>
+      </div>
+      <div class="area-group">
+        <div class="area-row"><span class="area-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Práticas regenerativas</span><span class="area-val" id="lbl-regen">20%</span></div>
+        <div class="track-bg"><div class="track-fill" id="bar-regen" style="width:20%"></div></div>
+        <input type="range" id="in-regen" min="0" max="100" value="20" step="1">
+        <div class="ctrl-hint">Compostagem, adubação verde, cobertura do solo</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-v" id="kpi-score">—</span><span class="kpi-u">Índice sust.</span></div>
+        <div class="kpi"><span class="kpi-v" id="kpi-co2unit">—</span><span class="kpi-u">kg CO₂/kg café</span></div>
+      </div>
+      <div class="kpi-full"><span class="kpi-full-lbl">📦 Sacas estimadas / ano</span><span class="kpi-full-val" id="kpi-sacas">—</span></div>
+      <div class="kpi-full"><span class="kpi-full-lbl">💨 Emissão total</span><span class="kpi-full-val" id="kpi-co2total">—</span></div>
+      <div class="kpi-full"><span class="kpi-full-lbl">🌳 Araucárias p/ compensar</span><span class="kpi-full-val" id="kpi-arvores">—</span></div>
+      <div class="kpi-full"><span class="kpi-full-lbl">💰 Renda estimada / saca</span><span class="kpi-full-val" id="kpi-renda">—</span></div>
+      <button class="back-btn" onclick="showIntro()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Mudar tipo de café
+      </button>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- Score -->
+      <div class="score-pnl">
+        <div class="gauge-wrap">
+          <div class="gauge-ring-deco grd-1"></div>
+          <div class="gauge-ring-deco grd-2"></div>
+          <svg class="gauge-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <g id="gauge-ticks"></g>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(90,55,20,0.07)" stroke-width="14"/>
+            <circle id="gauge-arc" cx="100" cy="100" r="84" fill="none" stroke="#3b6b35" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1),stroke .5s;"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-num" id="g-score">0</div>
+            <div class="gauge-lbl">Sustentabilidade</div>
+          </div>
+        </div>
+        <div class="status-card" id="status-card">
+          <div class="status-title" id="s-title">Aguardando…</div>
+          <div class="status-desc" id="s-desc">Ajuste os parâmetros para calcular o impacto da sua propriedade no Norte Pioneiro do Paraná.</div>
+        </div>
+      </div>
+
+      <!-- CO₂ Donut breakdown -->
+      <div class="donut-section">
+        <div class="eco-title">De onde vem o CO₂ da sua produção?</div>
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="50" fill="none" stroke="rgba(90,55,20,0.08)" stroke-width="20"/>
+              <circle id="d-fert" cx="70" cy="70" r="50" fill="none" stroke="#b5820a" stroke-width="20" stroke-linecap="butt" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 70 70)" style="transition:all .6s ease;"/>
+              <circle id="d-trans" cx="70" cy="70" r="50" fill="none" stroke="#a8611e" stroke-width="20" stroke-linecap="butt" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 70 70)" style="transition:all .6s ease;"/>
+              <circle id="d-proc" cx="70" cy="70" r="50" fill="none" stroke="#3b6b35" stroke-width="20" stroke-linecap="butt" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 70 70)" style="transition:all .6s ease;"/>
+              <circle id="d-solo" cx="70" cy="70" r="50" fill="none" stroke="#8f2e2e" stroke-width="20" stroke-linecap="butt" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 70 70)" style="transition:all .6s ease;"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-pct" id="donut-total">—</div>
+              <div class="donut-sub">t CO₂/ano</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-row"><div class="dl-dot" style="background:#b5820a"></div><span class="dl-lbl">Fertilizantes</span><span class="dl-pct" id="dl-fert">—</span></div>
+            <div class="dl-row"><div class="dl-dot" style="background:#a8611e"></div><span class="dl-lbl">Transporte/energia</span><span class="dl-pct" id="dl-trans">—</span></div>
+            <div class="dl-row"><div class="dl-dot" style="background:#3b6b35"></div><span class="dl-lbl">Processamento</span><span class="dl-pct" id="dl-proc">—</span></div>
+            <div class="dl-row"><div class="dl-dot" style="background:#8f2e2e"></div><span class="dl-lbl">Solo/erosão</span><span class="dl-pct" id="dl-solo">—</span></div>
+          </div>
+        </div>
+        <div class="src-note">Distribuição estimada baseada em: Embrapa Café 2021 · Perfect Daily Grind 2023 · FAO (GEE agrícola)</div>
+      </div>
+
+      <!-- Eco bars -->
+      <div class="eco-section">
+        <div class="eco-title">Indicadores ambientais da propriedade</div>
+        <div class="eco-bars">
+          <div class="eco-row"><span class="eco-lbl">Biodiversidade</span><span class="eco-ref" id="eref-bio">0/100</span><div class="eco-track"><div class="eco-fill" id="eb-bio" style="width:0%"></div></div><span class="eco-num" id="eb-bio-n">—</span></div>
+          <div class="eco-row"><span class="eco-lbl">Saúde hídrica</span><span class="eco-ref" id="eref-agua">0/100</span><div class="eco-track"><div class="eco-fill" id="eb-agua" style="width:0%"></div></div><span class="eco-num" id="eb-agua-n">—</span></div>
+          <div class="eco-row"><span class="eco-lbl">Sequestro de C</span><span class="eco-ref" id="eref-seq">0/100</span><div class="eco-track"><div class="eco-fill" id="eb-seq" style="width:0%"></div></div><span class="eco-num" id="eb-seq-n">—</span></div>
+          <div class="eco-row"><span class="eco-lbl">Qualidade do solo</span><span class="eco-ref" id="eref-solo">0/100</span><div class="eco-track"><div class="eco-fill" id="eb-solo" style="width:0%"></div></div><span class="eco-num" id="eb-solo-n">—</span></div>
+          <div class="eco-row"><span class="eco-lbl">Controle de erosão</span><span class="eco-ref" id="eref-erosao">0/100</span><div class="eco-track"><div class="eco-fill" id="eb-erosao" style="width:0%"></div></div><span class="eco-num" id="eb-erosao-n">—</span></div>
+        </div>
+        <div class="src-note">Fontes: Embrapa Café · DERAL/PR 2024 · ACENPP/Sebrae · Scielo 2006 · Ecocert · Perfect Daily Grind 2023</div>
+      </div>
+
+      <!-- Thermometer: soil temperature -->
+      <div class="thermo-section">
+        <div class="eco-title">🌡️ Temperatura do solo por sistema (°C médio)</div>
+        <div class="thermo-row" id="thermo-row">
+          <!-- built by JS -->
+        </div>
+        <div class="src-note" style="margin-top:12px;">Referência: sombreamento reduz temperatura do solo em até 4–6°C vs. pleno sol (IAPAR/IDR-PR · Scielo 2006)</div>
+      </div>
+
+      <!-- Projection -->
+      <div class="proj-section">
+        <div class="eco-title">📈 Projeção de emissões (toneladas CO₂/ano)</div>
+        <div class="proj-years">
+          <button class="yr-btn active" onclick="setYears(1,this)">1 ano</button>
+          <button class="yr-btn" onclick="setYears(5,this)">5 anos</button>
+          <button class="yr-btn" onclick="setYears(10,this)">10 anos</button>
+        </div>
+        <div class="proj-bars">
+          <div class="proj-row"><span class="proj-lbl">Seu sistema</span><div class="proj-track"><div class="proj-fill" id="pf-seu" style="width:0%;background:var(--green)"></div></div><span class="proj-val" id="pv-seu">—</span></div>
+          <div class="proj-row"><span class="proj-lbl">Sem melhorias</span><div class="proj-track"><div class="proj-fill" id="pf-sem" style="width:0%;background:var(--amber)"></div></div><span class="proj-val" id="pv-sem">—</span></div>
+          <div class="proj-row"><span class="proj-lbl">Intensivo ref.</span><div class="proj-track"><div class="proj-fill" id="pf-int" style="width:0%;background:var(--red)"></div></div><span class="proj-val" id="pv-int">—</span></div>
+        </div>
+      </div>
+
+      <!-- Comparison -->
+      <div class="cmp-panel">
+        <div class="eco-title">Comparativo CO₂ — sua propriedade vs outros</div>
+        <div class="compare-bars" style="margin-top:4px;">
+          <div class="cmp-row"><span class="cmp-lbl">🌳 Orgânico Sombreado</span><div class="cmp-track"><div class="cmp-fill" style="width:10%;background:var(--green)"></div></div><span class="cmp-val" style="color:var(--green)">~1,5 kg/kg</span></div>
+          <div class="cmp-row"><span class="cmp-lbl">🏅 IG Norte Pioneiro</span><div class="cmp-track"><div class="cmp-fill" style="width:13%;background:var(--green-mid)"></div></div><span class="cmp-val" style="color:var(--green-mid)">~2,0 kg/kg</span></div>
+          <div class="cmp-row" id="cmp-meu-row"><span class="cmp-lbl" id="cmp-meu-lbl">⭐ Sua propriedade</span><div class="cmp-track"><div class="cmp-fill" id="cmp-meu-fill" style="width:0%"></div></div><span class="cmp-val" id="cmp-meu-val">—</span></div>
+          <div class="cmp-row"><span class="cmp-lbl">🌿 Arábica Conv. (BR)</span><div class="cmp-track"><div class="cmp-fill" style="width:30%;background:var(--amber)"></div></div><span class="cmp-val" style="color:var(--amber)">~4,6 kg/kg</span></div>
+          <div class="cmp-row"><span class="cmp-lbl">⚠️ Conv. Intensivo</span><div class="cmp-track"><div class="cmp-fill" style="width:100%;background:var(--red)"></div></div><span class="cmp-val" style="color:var(--red)">~15,3 kg/kg</span></div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="tips-pnl">
+        <div class="tips-title">💡 O que fazer para melhorar</div>
+        <div class="tips-list" id="tips-list">
+          <div class="tip"><span class="tip-icon">⏳</span><div class="tip-body"><div class="tip-name">Ajuste os parâmetros</div><div class="tip-desc">As dicas aparecerão aqui com base nos seus dados.</div></div></div>
+        </div>
+      </div>
+
+      <!-- Certificate -->
+      <div class="cert-pnl" id="cert-pnl">
+        <div class="cert-top">
+          <div class="cert-logo">☕ Agrinho 2026</div>
+          <div class="cert-stamp" id="cert-stamp">SIMULAÇÃO</div>
+        </div>
+        <div class="cert-title" id="cert-title">Relatório de Sustentabilidade</div>
+        <div class="cert-sub" id="cert-sub">Norte Pioneiro do Paraná — Cafeicultura</div>
+        <div class="cert-stats">
+          <div class="cs-item"><span class="cs-val" id="cs-score">—</span><span class="cs-lbl">Índice</span></div>
+          <div class="cs-item"><span class="cs-val" id="cs-co2">—</span><span class="cs-lbl">kg CO₂/kg</span></div>
+          <div class="cs-item"><span class="cs-val" id="cs-sacas">—</span><span class="cs-lbl">Sacas/ano</span></div>
+          <div class="cs-item"><span class="cs-val" id="cs-renda">—</span><span class="cs-lbl">R$/saca</span></div>
+        </div>
+        <div class="cert-footer">
+          Gerado em <span id="cert-date"></span> · Dados: Embrapa Café, DERAL/PR, ACENPP, PDG 2023 ·
+          <strong>Este certificado é educacional — não substitui laudos técnicos oficiais.</strong>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div class="links-pnl">
+        <div class="tips-title">🔗 Certificadoras e entidades reais</div>
+        <div class="links-grid">
+          <a class="link-card" href="https://acenpp.com.br" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>ACENPP — IG Norte Pioneiro</a>
+          <a class="link-card" href="https://www.ecocert.com/pt-BR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Ecocert — Certificação Orgânica</a>
+          <a class="link-card" href="https://www.embrapa.br/cafe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Embrapa Café</a>
+          <a class="link-card" href="https://www.agricultura.pr.gov.br" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>DERAL / Seab-PR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const TIPOS = {
+  ig:       {icon:'🏅',name:'Especial Norte Pioneiro IG', sub:'CO₂ base: ~2,0 kg/kg • 23 sc/ha', co2Base:2.0, prodHa:23,rendaSc:2200,bioBon:24,aguaBon:20,seqBon:22,soloBon:20,erosBon:22,typeScore:14,soilTemp:24},
+  organico: {icon:'🌳',name:'Orgânico Sombreado',         sub:'CO₂ base: ~1,5 kg/kg • 15 sc/ha', co2Base:1.5, prodHa:15,rendaSc:2800,bioBon:38,aguaBon:28,seqBon:40,soloBon:30,erosBon:38,typeScore:20,soilTemp:22},
+  conv:     {icon:'🌿',name:'Arábica Convencional',       sub:'CO₂ base: ~4,6 kg/kg • 25 sc/ha', co2Base:4.6, prodHa:25,rendaSc:1034,bioBon:8, aguaBon:8, seqBon:8, soloBon:8, erosBon:8, typeScore:2, soilTemp:28},
+  intensivo:{icon:'⚠️',name:'Convencional Intensivo',    sub:'CO₂ base: ~15,3 kg/kg • 30 sc/ha',co2Base:15.3,prodHa:30,rendaSc:900, bioBon:-20,aguaBon:-18,seqBon:-15,soloBon:-18,erosBon:-25,typeScore:-20,soilTemp:32},
+};
+
+/* CO₂ source breakdown fractions by tipo */
+const CO2_FRAC = {
+  ig:       {fert:.35,trans:.25,proc:.28,solo:.12},
+  organico: {fert:.15,trans:.28,proc:.35,solo:.22},
+  conv:     {fert:.48,trans:.22,proc:.20,solo:.10},
+  intensivo:{fert:.55,trans:.20,proc:.15,solo:.10},
+};
+
+/* Curiosidades */
+const CURIOSIDADES = [
+  {icon:'🏔️',text:'O Norte Pioneiro do Paraná é reconhecido pela altitude entre 500 e 900 metros, que garante noites frescas e maturação lenta dos frutos — ingrediente chave para cafés especiais de alta qualidade.'},
+  {icon:'🌡️',text:'A geada negra de 1975 destruiu cerca de 1 bilhão de pés de café no Paraná em uma única noite. Esse evento redirecionou a cafeicultura paranaense para qualidade em vez de volume.'},
+  {icon:'📊',text:'O arábica brasileiro emite entre 1,9 e 4,6 kg de CO₂ por kg de café — muito menos que o colombiano, que emite 6,5 kg/kg (Embrapa Café, 2021).'},
+  {icon:'🌳',text:'Cafezais sombreados com árvores nativas podem reduzir a temperatura do solo em até 6°C, conservar a umidade e abrigar 50% mais espécies de aves que plantios a pleno sol (Scielo, 2006).'},
+  {icon:'♻️',text:'A casca do café (casca do fruto) pode ser compostada e devolvida ao solo como adubo orgânico, reduzindo o uso de nitrogênio sintético em até 30% e evitando a contaminação de rios.'},
+  {icon:'💰',text:'Um café com Indicação Geográfica do Norte Pioneiro pode valer entre 25% e 200% a mais por saca em relação ao convencional — premiando o produtor que investe em qualidade e origem (ACENPP/Sebrae).'},
+  {icon:'🌿',text:'80% dos cafeicultores paranaenses são agricultores familiares. A maioria cultiva em propriedades de 8 a 15 hectares, o que torna a tecnologia de precisão e as práticas regenerativas acessíveis e rentáveis.'},
+  {icon:'💧',text:'A irrigação por gotejamento pode reduzir o consumo de água em até 50% em relação à irrigação convencional e ainda aumentar a produtividade em 20%, segundo dados do Instituto Embrapa Cerrados.'},
+];
+
+/* Soil temperature data */
+const SOIL_TEMPS = [
+  {label:'Orgânico\nSombreado',temp:22,color:'#3b6b35'},
+  {label:'Especial\nIG',temp:24,color:'#4e8a47'},
+  {label:'Arábica\nConv.',temp:28,color:'#b5820a'},
+  {label:'Conv.\nIntensivo',temp:32,color:'#8f2e2e'},
+];
+
+/* ═══ STATE ═══ */
+let tipo='ig', projYears=1;
+let _area,_tech,_nat,_regen,_co2Unit,_co2Total,_sacas,_score,_color;
+let carIdx=0, carTimer;
+
+/* ═══ localStorage ═══ */
+function saveState(){
+  try{localStorage.setItem('agrinho2026',JSON.stringify({tipo,area:_area||10,tech:_tech||40,nat:_nat||20,regen:_regen||20,theme:document.documentElement.getAttribute('data-theme')}));}catch(e){}
+}
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('agrinho2026')||'{}');
+    if(s.tipo&&TIPOS[s.tipo]){tipo=s.tipo;document.querySelectorAll('.tc').forEach(c=>c.classList.remove('active'));document.getElementById('card-'+tipo).classList.add('active');}
+    if(s.area)document.getElementById('in-area').value=s.area;
+    if(s.tech)document.getElementById('in-tech').value=s.tech;
+    if(s.nat) document.getElementById('in-nat').value=s.nat;
+    if(s.regen)document.getElementById('in-regen').value=s.regen;
+    if(s.theme){document.documentElement.setAttribute('data-theme',s.theme);document.getElementById('theme-btn').textContent=s.theme==='dark'?'☀️':'🌙';}
+  }catch(e){}
+}
+
+/* ═══ Theme ═══ */
+function toggleTheme(){
+  const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',n);
+  document.getElementById('theme-btn').textContent=n==='dark'?'☀️':'🌙';
+  saveState();
+}
+
+/* ═══ Mobile drawer ═══ */
+function toggleDrawer(){
+  const d=document.getElementById('nav-drawer');
+  const b=document.getElementById('ham-btn');
+  d.classList.toggle('open'); b.classList.toggle('open');
+}
+
+/* ═══ Type selection ═══ */
+function selectType(t){
+  tipo=t;
+  document.querySelectorAll('.tc').forEach(c=>c.classList.remove('active'));
+  document.getElementById('card-'+t).classList.add('active');
+  saveState();
+}
+
+/* ═══ Navigation ═══ */
+function showSim(){
+  document.getElementById('sec-intro').classList.add('hidden');
+  document.getElementById('sec-simulator').classList.remove('hidden');
+  document.getElementById('nav-badge').textContent='Simulação';
+  const cfg=TIPOS[tipo];
+  document.getElementById('chip-icon').textContent=cfg.icon;
+  document.getElementById('chip-name').textContent=cfg.name;
+  document.getElementById('chip-sub').textContent=cfg.sub;
+  buildThermo();
+  update();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showIntro(){
+  document.getElementById('sec-simulator').classList.add('hidden');
+  document.getElementById('sec-intro').classList.remove('hidden');
+  document.getElementById('nav-badge').textContent='Início';
+  document.getElementById('nav-badge').style.cssText='border-color:var(--coffee);color:var(--coffee);background:rgba(124,74,24,.08)';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ═══ Helpers ═══ */
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(n,d=1){return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+/* ═══ Thermometer builder ═══ */
+function buildThermo(){
+  const cfg=TIPOS[tipo];
+  const row=document.getElementById('thermo-row');
+  const maxTemp=36;
+  row.innerHTML=SOIL_TEMPS.map(t=>{
+    const pct=Math.round(t.temp/maxTemp*100);
+    const active=t.label.includes(cfg.name.split(' ')[0].replace('Convencional','Conv.').replace('Orgânico','Orgânico').replace('Especial','Especial'))||
+      (tipo==='ig'&&t.label.includes('Especial'))||
+      (tipo==='organico'&&t.label.includes('Orgânico'))||
+      (tipo==='conv'&&t.label.includes('Arábica'))||
+      (tipo==='intensivo'&&t.label.includes('Intensivo'));
+    return `<div class="thermo-item">
+      <div class="thermo-bar-wrap" style="${active?'box-shadow:0 0 0 2px '+t.color:''}; border-radius:99px;">
+        <div class="thermo-fill" style="height:${pct}%;background:${t.color};${active?'opacity:1':'opacity:0.55'}"></div>
+      </div>
+      <div class="thermo-val">${t.temp}°C</div>
+      <div class="thermo-lbl" style="color:${active?t.color:'var(--text-dim)'};font-weight:${active?'600':'400'}">${t.label.replace('\n','<br>')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ Donut chart ═══ */
+function updateDonut(co2Total){
+  const frac=CO2_FRAC[tipo];
+  const circ=314.16;
+  const segs=[
+    {id:'d-fert', f:frac.fert, offset:0},
+    {id:'d-trans',f:frac.trans,offset:0},
+    {id:'d-proc', f:frac.proc, offset:0},
+    {id:'d-solo', f:frac.solo, offset:0},
+  ];
+  let cumOffset=0;
+  segs.forEach(s=>{
+    const dash=circ*s.f;
+    const gap=circ-dash;
+    const el=document.getElementById(s.id);
+    el.setAttribute('stroke-dasharray',dash+' '+gap);
+    // rotate by cumulative angle
+    const angle=-90+(cumOffset/circ*360);
+    el.setAttribute('transform',`rotate(${angle} 70 70)`);
+    cumOffset+=circ*s.f;
+  });
+  document.getElementById('donut-total').textContent=fmt(co2Total);
+  document.getElementById('dl-fert').textContent=fmt(co2Total*frac.fert)+' t';
+  document.getElementById('dl-trans').textContent=fmt(co2Total*frac.trans)+' t';
+  document.getElementById('dl-proc').textContent=fmt(co2Total*frac.proc)+' t';
+  document.getElementById('dl-solo').textContent=fmt(co2Total*frac.solo)+' t';
+}
+
+/* ═══ Core update ═══ */
+function update(){
+  _area  =+document.getElementById('in-area').value;
+  _tech  =+document.getElementById('in-tech').value;
+  _nat   =+document.getElementById('in-nat').value;
+  _regen =+document.getElementById('in-regen').value;
+  const cfg=TIPOS[tipo];
+
+  document.getElementById('lbl-area').textContent =_area+' ha';
+  document.getElementById('lbl-tech').textContent =_tech+'%';
+  document.getElementById('lbl-nat').textContent  =_nat+'%';
+  document.getElementById('lbl-regen').textContent=_regen+'%';
+  document.getElementById('bar-area').style.width =((_area-1)/49*100)+'%';
+  document.getElementById('bar-tech').style.width =_tech+'%';
+  document.getElementById('bar-nat').style.width  =(_nat/50*100)+'%';
+  document.getElementById('bar-regen').style.width=_regen+'%';
+
+  const co2Reduc=cfg.co2Base*(_tech*0.0015+_nat*0.002+_regen*0.003);
+  _co2Unit=Math.max(0.4,cfg.co2Base-co2Reduc);
+  const prodHa=cfg.prodHa*(1+_tech*0.003-_nat*0.001+_regen*0.001);
+  _sacas=Math.round(prodHa*_area);
+  _co2Total=_co2Unit*_sacas*30/1000;
+  const arvores=Math.ceil(_co2Total*1000/12);
+  _score=Math.round(clamp(_nat*0.35+_regen*0.28+_tech*0.22+(100-Math.min(_area,50)/50*100)*0.15+cfg.typeScore,0,100));
+
+  const bio  =Math.round(clamp(cfg.bioBon  +_nat*0.60+_regen*0.25+_tech*0.15,0,100));
+  const agua =Math.round(clamp(cfg.aguaBon +_tech*0.45+_nat*0.30+_regen*0.25,0,100));
+  const seq  =Math.round(clamp(cfg.seqBon  +_nat*0.52+_regen*0.34+_tech*0.14,0,100));
+  const solo =Math.round(clamp(cfg.soloBon +_regen*0.46+_nat*0.30+_tech*0.24,0,100));
+  const erosao=Math.round(clamp(cfg.erosBon+_nat*0.50+_regen*0.28+_tech*0.22,0,100));
+
+  document.getElementById('g-score').textContent     =_score;
+  document.getElementById('kpi-score').textContent   =_score;
+  document.getElementById('kpi-co2unit').textContent =fmt(_co2Unit)+' kg';
+  document.getElementById('kpi-sacas').textContent   =_sacas.toLocaleString('pt-BR')+' sc';
+  document.getElementById('kpi-co2total').textContent=fmt(_co2Total)+' t CO₂/ano';
+  document.getElementById('kpi-arvores').textContent =arvores.toLocaleString('pt-BR')+' árv.';
+  document.getElementById('kpi-renda').textContent   ='R$ '+cfg.rendaSc.toLocaleString('pt-BR');
+
+  setEco('bio',bio); setEco('agua',agua); setEco('seq',seq); setEco('solo',solo); setEco('erosao',erosao);
+
+  const offset=+(527.8-527.8*_score/100).toFixed(2);
+  document.getElementById('gauge-arc').style.strokeDashoffset=offset;
+
+  if(_score>68){_color='#3b6b35';}
+  else if(_score>42){_color='#b5820a';}
+  else{_color='#8f2e2e';}
+
+  const titles={68:'LAVOURA SUSTENTÁVEL',42:'EM TRANSIÇÃO',0:'RISCO AMBIENTAL'};
+  const state=_score>68?68:_score>42?42:0;
+  const descs={
+    68:`Parabéns! Seu ${cfg.name} com ${_area} ha opera com excelente balanço ambiental. Emissão de ${fmt(_co2Unit)} kg CO₂/kg está dentro ou abaixo da faixa Embrapa (1,9–4,6 kg/kg).`,
+    42:`Cenário estável, mas com margem para evolução. Emissão atual: ${fmt(_co2Unit)} kg CO₂/kg. Aumente práticas regenerativas para reduzir N sintético em até 30%.`,
+    0:`Atenção! Emissão de ${fmt(_co2Unit)} kg CO₂/kg é alta. Degradação do solo e pressão nas nascentes. Transição para práticas regenerativas é urgente.`,
+  };
+
+  document.getElementById('gauge-arc').style.stroke           =_color;
+  document.getElementById('g-score').style.color              =_color;
+  document.getElementById('s-title').style.color              =_color;
+  document.getElementById('s-title').textContent              =titles[state];
+  document.getElementById('s-desc').textContent               =descs[state];
+  document.getElementById('status-card').style.borderLeftColor=_color;
+  document.getElementById('kpi-score').style.color            =_color;
+  document.getElementById('kpi-co2unit').style.color          =_color;
+  document.getElementById('kpi-co2total').style.color         =_color;
+
+  const badge=document.getElementById('nav-badge');
+  badge.textContent=_score>68?'Sustentável':_score>42?'Em transição':'Atenção';
+  badge.style.borderColor=_color; badge.style.color=_color; badge.style.background=_color+'14';
+
+  ['eb-bio','eb-agua','eb-seq','eb-solo','eb-erosao'].forEach(id=>document.getElementById(id).style.background=_color);
+
+  /* Comparison bar */
+  const pct=Math.round(_co2Unit/15.3*100);
+  document.getElementById('cmp-meu-fill').style.width=pct+'%';
+  document.getElementById('cmp-meu-fill').style.background=_color;
+  document.getElementById('cmp-meu-val').textContent=fmt(_co2Unit)+' kg/kg';
+  document.getElementById('cmp-meu-val').style.color=_color;
+  document.getElementById('cmp-meu-lbl').textContent='⭐ '+cfg.name.substring(0,24);
+
+  /* Donut */
+  updateDonut(_co2Total);
+
+  /* Projection */
+  updateProjection();
+
+  /* Certificate */
+  updateCert();
+
+  /* Tips */
+  buildTips(_tech,_nat,_regen,tipo,_score);
+
+  saveState();
+}
+
+function setEco(k,v){
+  document.getElementById('eb-'+k).style.width    =v+'%';
+  document.getElementById('eb-'+k+'-n').textContent=v;
+  document.getElementById('eref-'+k).textContent  =v+'/100';
+}
+
+/* ═══ Projection ═══ */
+function setYears(y,btn){
+  projYears=y;
+  document.querySelectorAll('.yr-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateProjection();
+}
+function updateProjection(){
+  if(!_co2Total)return;
+  const cfg=TIPOS[tipo];
+  const co2Sem=cfg.co2Base*_sacas*30/1000;
+  const co2Int=15.3*_sacas*30/1000;
+  const maxVal=co2Int*projYears;
+  const seu=_co2Total*projYears;
+  const sem=co2Sem*projYears;
+  const intv=co2Int*projYears;
+  const pSeu=maxVal>0?Math.round(seu/maxVal*100):0;
+  const pSem=maxVal>0?Math.round(sem/maxVal*100):0;
+  document.getElementById('pf-seu').style.width   =pSeu+'%';
+  document.getElementById('pf-seu').style.background=_color||'var(--green)';
+  document.getElementById('pv-seu').textContent   =fmt(seu)+' t';
+  document.getElementById('pf-sem').style.width   =pSem+'%';
+  document.getElementById('pv-sem').textContent   =fmt(sem)+' t';
+  document.getElementById('pf-int').style.width   ='100%';
+  document.getElementById('pv-int').textContent   =fmt(intv)+' t';
+}
+
+/* ═══ Certificate ═══ */
+function updateCert(){
+  if(!_score)return;
+  const cfg=TIPOS[tipo];
+  const stamp=_score>68?'LAVOURA SUSTENTÁVEL':_score>42?'EM TRANSIÇÃO':'ATENÇÃO';
+  document.getElementById('cert-stamp').textContent=stamp;
+  document.getElementById('cert-stamp').style.color=_color;
+  document.getElementById('cert-stamp').style.borderColor=_color;
+  document.getElementById('cert-title').textContent='Relatório · '+cfg.name;
+  document.getElementById('cert-sub').textContent='Norte Pioneiro do Paraná — '+_area+' ha';
+  document.getElementById('cs-score').textContent=_score+'/100';
+  document.getElementById('cs-co2').textContent=fmt(_co2Unit)+' kg';
+  document.getElementById('cs-sacas').textContent=_sacas.toLocaleString('pt-BR');
+  document.getElementById('cs-renda').textContent='R$'+cfg.rendaSc.toLocaleString('pt-BR');
+  document.getElementById('cert-date').textContent=new Date().toLocaleDateString('pt-BR');
+}
+
+/* ═══ Dynamic tips ═══ */
+function buildTips(tech,nat,regen,tipo,score){
+  const tips=[];
+  if(tech<40)tips.push({icon:'💧',name:'Adote irrigação por gotejamento',desc:'Elimina erosão, reduz água em até 50% e melhora uniformidade dos frutos. (Embrapa Cerrados)',impact:'↓ CO₂ · ↑ qualidade · ↑ produtividade'});
+  if(nat<20) tips.push({icon:'🌲',name:'Mantenha 20% de APP (mínimo legal)',desc:'A legislação paranaense exige APP de 20%. Protege nascentes e aumenta biodiversidade.',impact:'↑ biodiversidade · ↓ erosão · ↓ assoreamento'});
+  if(regen<30)tips.push({icon:'♻️',name:'Composte a casca do café',desc:'A casca processada vira adubo orgânico, reduzindo N sintético em até 30%. (Ecocert)',impact:'↓ emissão N₂O · ↑ matéria orgânica · ↓ custo'});
+  if(tipo==='intensivo')tips.push({icon:'🏅',name:'Migre para IG Norte Pioneiro',desc:'Café com IG vale 25–200% a mais por saca (ACENPP/Sebrae). 45 municípios PR já têm acesso.',impact:'↑ renda +25–200% · ↓ insumos · ↑ mercado externo'});
+  if(tipo==='conv'||tipo==='intensivo')tips.push({icon:'🌳',name:'Introduza arborização no cafezal',desc:'Árvores de sombra aumentam matéria orgânica, conservam umidade e abrigam fauna. (Scielo, 2006)',impact:'↑ sequestro C · ↑ biodiversidade · ↓ temperatura solo'});
+  if(regen>=60&&nat>=30)tips.push({icon:'🎖️',name:'Solicite certificação orgânica',desc:'Sua propriedade já tem práticas avançadas. Ecocert/IBD abre mercados premium europeus.',impact:'↑ preço/saca até 3× · acesso mercado europeu'});
+  if(tips.length===0)tips.push({icon:'✅',name:'Excelente manejo!',desc:'Sua propriedade adota as melhores práticas. Monitore regularmente o solo e busque rastreabilidade.',impact:'Mantenha o monitoramento contínuo'});
+  document.getElementById('tips-list').innerHTML=tips.slice(0,4).map((t,i)=>`
+    <div class="tip" style="animation-delay:${i*.08}s">
+      <span class="tip-icon">${t.icon}</span>
+      <div class="tip-body">
+        <div class="tip-name">${t.name}</div>
+        <div class="tip-desc">${t.desc}</div>
+        <div class="tip-impact">${t.impact}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══ Export PDF ═══ */
+async function exportPDF(){
+  if(!_score){ showToast('Abra o simulador antes de exportar.'); return; }
+  showToast('Gerando PDF...');
+  await new Promise(r=>setTimeout(r,300));
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+    const cfg=TIPOS[tipo];
+    const W=210, M=18, RW=W-M*2;
+    let y=0;
+
+    // Header
+    doc.setFillColor(124,74,24);
+    doc.rect(0,0,W,36,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(14);
+    doc.setFont('helvetica','bold');
+    doc.text('Agrinho 2026 - Cafeicultura Sustentavel do Parana',M,12);
+    doc.setFontSize(9);
+    doc.setFont('helvetica','normal');
+    doc.text('Norte Pioneiro do Parana  |  '+new Date().toLocaleDateString('pt-BR'),M,20);
+    doc.text('Sistema selecionado: '+cfg.name.replace(/[^\x20-\x7E]/g,''),M,27);
+    y=46;
+
+    // helpers
+    function sectionHeader(title){
+      doc.setFillColor(237,228,210);
+      doc.rect(M,y,RW,8,'F');
+      doc.setTextColor(92,61,30);
+      doc.setFontSize(10);
+      doc.setFont('helvetica','bold');
+      doc.text(title,M+3,y+5.5);
+      y+=12;
+    }
+    function row(label,value,valRGB){
+      doc.setFontSize(9);
+      doc.setTextColor(90,60,30);
+      doc.setFont('helvetica','normal');
+      doc.text(label,M+4,y);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...(valRGB||[42,26,8]));
+      doc.text(String(value),M+100,y);
+      doc.setTextColor(42,26,8);
+      doc.setFont('helvetica','normal');
+      y+=6.5;
+    }
+    function barRow(label,pct,fillRGB){
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(90,60,30);
+      doc.text(label,M+4,y);
+      doc.setFillColor(220,210,195);
+      doc.roundedRect(M+68,y-4,78,5,1,1,'F');
+      doc.setFillColor(...fillRGB);
+      const fw=Math.max(1,Math.round(78*Math.min(pct,100)/100));
+      doc.roundedRect(M+68,y-4,fw,5,1,1,'F');
+      doc.setTextColor(...fillRGB);
+      doc.setFont('helvetica','bold');
+      doc.text(String(pct)+'%',M+149,y);
+      y+=7;
+    }
+
+    // 1 — Parametros
+    sectionHeader('1. Parametros da Propriedade');
+    row('Area cultivada',_area+' ha');
+    row('Tecnologia de precisao',_tech+'%');
+    row('Area de preservacao (APP)',_nat+'%');
+    row('Praticas regenerativas',_regen+'%');
+    y+=4;
+
+    // 2 — Resultados
+    sectionHeader('2. Resultados Ambientais');
+    const sc=_score>68?[59,107,53]:_score>42?[181,130,10]:[143,46,46];
+    row('Indice de Sustentabilidade',_score+' / 100',sc);
+    row('CO2 por kg de cafe',fmt(_co2Unit)+' kg CO2/kg',sc);
+    row('Sacas estimadas por ano',_sacas.toLocaleString('pt-BR')+' sacas');
+    row('Emissao total da propriedade',fmt(_co2Total)+' t CO2/ano',sc);
+    row('Araucarias para compensar',Math.ceil(_co2Total*1000/12).toLocaleString('pt-BR')+' arvores');
+    row('Renda estimada por saca','R$ '+cfg.rendaSc.toLocaleString('pt-BR'));
+    y+=4;
+
+    // 3 — Indicadores
+    sectionHeader('3. Indicadores Ambientais (0-100)');
+    const bio  =Math.round(clamp(cfg.bioBon  +_nat*0.60+_regen*0.25+_tech*0.15,0,100));
+    const agua =Math.round(clamp(cfg.aguaBon +_tech*0.45+_nat*0.30+_regen*0.25,0,100));
+    const seq  =Math.round(clamp(cfg.seqBon  +_nat*0.52+_regen*0.34+_tech*0.14,0,100));
+    const solo =Math.round(clamp(cfg.soloBon +_regen*0.46+_nat*0.30+_tech*0.24,0,100));
+    const erosao=Math.round(clamp(cfg.erosBon+_nat*0.50+_regen*0.28+_tech*0.22,0,100));
+    barRow('Biodiversidade',bio,[59,107,53]);
+    barRow('Saude hidrica',agua,[59,107,53]);
+    barRow('Sequestro de Carbono',seq,[59,107,53]);
+    barRow('Qualidade do solo',solo,[59,107,53]);
+    barRow('Controle de erosao',erosao,[59,107,53]);
+    y+=4;
+
+    // 4 — Comparativo
+    sectionHeader('4. Comparativo de Emissoes (kg CO2/kg cafe)');
+    // special barRow that shows real value instead of %
+    function cmpRow(label,val,col){
+      const pct=Math.round(val/15.3*100);
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(90,60,30);
+      doc.text(label,M+4,y);
+      // track
+      doc.setFillColor(220,210,195);
+      doc.roundedRect(M+68,y-4,78,5,1,1,'F');
+      // fill
+      doc.setFillColor(...col);
+      const fw=Math.max(1,Math.round(78*Math.min(pct,100)/100));
+      doc.roundedRect(M+68,y-4,fw,5,1,1,'F');
+      // value text — placed clearly to the right of track, no overlap
+      doc.setTextColor(...col);
+      doc.setFont('helvetica','bold');
+      doc.text(fmt(val)+' kg/kg',M+150,y);
+      doc.setTextColor(42,26,8);
+      y+=7;
+    }
+    const cmpData=[
+      ['Organico Sombreado',1.5,[59,107,53]],
+      ['Especial IG Norte Pioneiro',2.0,[78,138,71]],
+      [cfg.name.replace(/[^\x20-\x7E]/g,'').substring(0,26)+' (sua prop.)',_co2Unit,sc],
+      ['Arabica Convencional (BR)',4.6,[181,130,10]],
+      ['Colombiano referencia',6.5,[168,97,30]],
+      ['Convencional Intensivo',15.3,[143,46,46]],
+    ];
+    cmpData.forEach(([lbl,val,col])=>cmpRow(lbl,val,col));
+    y+=4;
+
+    // Footer
+    doc.setFillColor(245,239,227);
+    doc.rect(0,272,W,25,'F');
+    doc.setDrawColor(210,180,120);
+    doc.line(0,272,W,272);
+    doc.setFontSize(7);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(154,122,85);
+    doc.text('Fontes: Embrapa Cafe 2021 (1,9-4,6 kg/kg arabica BR) | DERAL/PR 2024 | ACENPP/Sebrae | PDG 2023 | Ecocert | Scielo 2006',M,279);
+    doc.text('Agrinho 2026 - Educacao para Sustentabilidade | Norte Pioneiro do Parana | Relatorio educacional.',M,285);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(124,74,24);
+    doc.text('agr.inho 2026',W-M-24,291);
+
+    doc.save('agrinho2026-cafe-relatorio.pdf');
+    showToast('PDF exportado com sucesso!');
+  }catch(e){
+    console.error(e);
+    showToast('Erro ao gerar PDF: '+e.message);
+  }
+}
+
+/* ═══ Toast ═══ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ═══ Gauge ticks ═══ */
+(function(){
+  const g=document.getElementById('gauge-ticks');
+  for(let i=0;i<=10;i++){
+    const a=(-90+i*36)*Math.PI/180;
+    const r1=98,r2=i%5===0?88:93;
+    const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',100+r1*Math.cos(a));ln.setAttribute('y1',100+r1*Math.sin(a));
+    ln.setAttribute('x2',100+r2*Math.cos(a));ln.setAttribute('y2',100+r2*Math.sin(a));
+    ln.setAttribute('stroke','rgba(90,55,20,0.18)');ln.setAttribute('stroke-width',i%5===0?'1.5':'0.8');
+    g.appendChild(ln);
+  }
+})();
+
+/* ═══ Particles ═══ */
+const canvas=document.getElementById('canvas-bg');
+const ctx=canvas.getContext('2d');
+let pts=[];
+function initCanvas(){
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  pts=Array.from({length:55},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.8+.3,s:Math.random()*.25+.05,a:Math.random()*.18+.04,c:Math.random()>.5?'90,55,20':'60,107,53',drift:(Math.random()-.5)*.15}));
+}
+function drawCanvas(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${p.c},${p.a})`;ctx.fill();p.y-=p.s;p.x+=p.drift;if(p.y<-5){p.y=canvas.height+5;p.x=Math.random()*canvas.width;}if(p.x<-5)p.x=canvas.width+5;if(p.x>canvas.width+5)p.x=-5;});
+  requestAnimationFrame(drawCanvas);
+}
+window.addEventListener('resize',initCanvas);
+initCanvas();drawCanvas();
+
+/* ═══ Carousel ═══ */
+function buildCarouselDots(){
+  const dc=document.getElementById('car-dots');
+  dc.innerHTML=CURIOSIDADES.map((_,i)=>`<div class="cdot ${i===0?'active':''}" id="cdot-${i}"></div>`).join('');
+}
+function showCarousel(idx){
+  const c=CURIOSIDADES[idx];
+  document.getElementById('car-icon').textContent=c.icon;
+  const el=document.getElementById('car-text');
+  el.style.animation='none';
+  el.offsetHeight; // reflow
+  el.style.animation='carouselFade 6s ease both';
+  el.textContent=c.text;
+  document.querySelectorAll('.cdot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+}
+function startCarousel(){
+  buildCarouselDots();
+  showCarousel(0);
+  carTimer=setInterval(()=>{carIdx=(carIdx+1)%CURIOSIDADES.length;showCarousel(carIdx);},6000);
+}
+
+/* ═══ Listeners ═══ */
+['in-area','in-tech','in-nat','in-regen'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+
+/* ═══ Tooltip positioning (fixed, never clipped) ═══ */
+document.addEventListener('mousemove',function(e){
+  document.querySelectorAll('.gl-tip').forEach(tip=>{
+    const TW=240, TH=80, pad=14;
+    let x=e.clientX - TW/2;
+    let y=e.clientY - TH - 16;
+    // clamp inside viewport
+    x=Math.max(pad, Math.min(x, window.innerWidth - TW - pad));
+    y=Math.max(pad, y);
+    // if would go above viewport, show below cursor instead
+    if(y < pad){ y = e.clientY + 16; tip.style.setProperty('--arrow-top','auto'); }
+    tip.style.left=x+'px';
+    tip.style.top=y+'px';
+  });
+});
+
+/* ═══ Init ═══ */
+loadState();
+startCarousel();
+</script>
+</body>
+</html>
